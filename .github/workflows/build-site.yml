@@ -7,6 +7,7 @@ name: Build & deploy package repositories
 #   <project>/arch/x86_64/   pacman repository (signed db + packages)
 #   <project>/apt/           APT repository (dists/stable + pool, InRelease signed)
 #   <project>/rpm/           dnf/zypper repo (repodata + signed rpms)
+#   <project>/flatpak/       Flatpak repository (ostree, commits + summary signed)
 #   <project>/index.html     that project's install page
 #
 # One job group per project (today: unkai).  To add a project, copy
@@ -143,10 +144,37 @@ jobs:
           path: out/unkai/rpm
           if-no-files-found: error
 
+  unkai-flatpak:
+    name: unkai · Flatpak repository
+    needs: unkai-versions
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    outputs:
+      # false until a release ships a .flatpak bundle.
+      built: ${{ steps.result.outputs.built }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: dnf install -y flatpak ostree gnupg2 curl
+      - name: Build + sign
+        env:
+          TAGS: ${{ needs.unkai-versions.outputs.tags }}
+          PACKAGING_GPG_PRIVATE_KEY: ${{ secrets.PACKAGING_GPG_PRIVATE_KEY }}
+        run: bash unkai/scripts/build-flatpak.sh out/unkai/flatpak
+      - id: result
+        run: |
+          if [ -d out/unkai/flatpak/repo ]; then built=true; else built=false; fi
+          echo "built=$built" >> "$GITHUB_OUTPUT"
+      - if: steps.result.outputs.built == 'true'
+        uses: actions/upload-artifact@v6
+        with:
+          name: unkai-flatpak
+          path: out/unkai/flatpak
+          if-no-files-found: error
+
   # ── Site ───────────────────────────────────────────────────────
   deploy:
     name: Deploy to GitHub Pages
-    needs: [unkai-versions, unkai-arch, unkai-apt, unkai-rpm]
+    needs: [unkai-versions, unkai-arch, unkai-apt, unkai-rpm, unkai-flatpak]
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -168,6 +196,11 @@ jobs:
         with:
           name: unkai-rpm
           path: _site/unkai/rpm
+      - if: needs.unkai-flatpak.outputs.built == 'true'
+        uses: actions/download-artifact@v7
+        with:
+          name: unkai-flatpak
+          path: _site/unkai/flatpak
       - name: Assemble site
         env:
           LATEST_UNKAI: ${{ needs.unkai-versions.outputs.latest }}

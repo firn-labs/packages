@@ -4,9 +4,9 @@ Signed Linux package repositories for Firn Labs software, served from
 GitHub Pages at **https://firn-labs.github.io/packages/** (that page is
 also the user-facing install guide).
 
-| Project | pacman | apt | dnf / zypper | Source of the packages |
-|---|---|---|---|---|
-| [Unkai Mail](unkai/) | `unkai/arch/x86_64/` | `unkai/apt/` | `unkai/rpm/` | [firn-labs/unkai-mail](https://github.com/firn-labs/unkai-mail) releases |
+| Project | pacman | apt | dnf / zypper | Flatpak | Source of the packages |
+|---|---|---|---|---|---|
+| [Unkai Mail](unkai/) | `unkai/arch/x86_64/` | `unkai/apt/` | `unkai/rpm/` | `unkai/flatpak/` | [firn-labs/unkai-mail](https://github.com/firn-labs/unkai-mail) releases |
 
 `keys/` holds the one Firn Labs packaging key that signs every
 repository (`firn-labs.asc`, `firn-labs.gpg`, `FINGERPRINT`).
@@ -23,6 +23,7 @@ unkai/                             ← one folder per project
   scripts/build-arch.sh            pacman repo from the release .deb (via the PKGBUILD in unkai-mail)
   scripts/build-apt.sh             APT repo (apt-ftparchive, signed InRelease)
   scripts/build-rpm.sh             dnf repo (rpmsign + createrepo_c, signed repomd.xml)
+  scripts/build-flatpak.sh         Flatpak repo (imports + signs the release's .flatpak bundle)
   site/index.html                  install page → /unkai/
   site/rpm/unkai-mail.repo         dnf repo file
 ```
@@ -34,7 +35,7 @@ and deploys it with `actions/deploy-pages` — nothing is committed to
 this repo, so it never grows and any bad deploy is fixed by re-running.
 
 Per project: resolve the newest `KEEP` (3) published, non-prerelease
-releases → build the three repositories from the release assets, sign
+releases → build the repositories from the release assets, sign
 them → `deploy` assembles everything with the landing page and the
 public key and publishes to Pages.
 
@@ -119,6 +120,10 @@ docker run --rm -e TAGS -e PACKAGING_GPG_PRIVATE_KEY -v "$PWD:/w:ro" ubuntu:24.0
 # rpm
 docker run --rm -e TAGS -e PACKAGING_GPG_PRIVATE_KEY -v "$PWD:/w:ro" fedora:latest bash -c '
   dnf install -y -q createrepo_c rpm-sign gnupg2 curl && cd /w && bash unkai/scripts/build-rpm.sh /tmp/out/unkai/rpm'
+
+# flatpak (BUNDLE_DIR = a folder with a bundle from unkai-mail/packaging/flatpak/build.sh; omit to download)
+docker run --rm --privileged -e TAGS -e PACKAGING_GPG_PRIVATE_KEY -e BUNDLE_DIR=/b -v "$PWD:/w:ro" -v "$PWD/../bundles:/b:ro" fedora:latest bash -c '
+  dnf install -y -q flatpak ostree gnupg2 curl && cd /w && bash unkai/scripts/build-flatpak.sh /tmp/out/unkai/flatpak'
 ```
 
 (On Git Bash prefix `docker` with `MSYS_NO_PATHCONV=1` so the mount

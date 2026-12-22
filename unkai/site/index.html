@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unkai Mail — Linux package repositories</title>
-<meta name="description" content="pacman, apt and dnf repositories for Unkai Mail, signed by Firn Labs.">
+<meta name="description" content="pacman, apt, dnf and Flatpak repositories for Unkai Mail, signed by Firn Labs.">
 <style>
   :root {
     --bg: #F8FAFC; --fg: #1A2332; --muted: #6B7785; --accent: #4A7FA7;
@@ -37,12 +37,13 @@
 <main>
   <p class="meta"><a href="../">← Firn Labs packages</a></p>
   <h1>Unkai Mail — Linux packages</h1>
-  <p class="lead">pacman, apt and dnf repositories, signed by Firn Labs. Add one once, then update through your package manager like any other software.</p>
+  <p class="lead">pacman, apt, dnf and Flatpak repositories, signed by Firn Labs. Add one once, then update through your package manager like any other software.</p>
   <p class="meta">Latest release: <strong>__LATEST_UNKAI__</strong> · repositories rebuilt __UPDATED__ · <a href="https://github.com/firn-labs/unkai-mail/releases">release notes</a> · <a href="https://github.com/firn-labs/unkai-mail/blob/main/docs/INSTALL.md">all install methods</a></p>
   <nav>
     <a href="#arch">Arch / CachyOS / Manjaro</a>
     <a href="#debian">Debian / Ubuntu / Mint</a>
     <a href="#fedora">Fedora / RHEL / openSUSE</a>
+    <a href="#flatpak">Flatpak</a>
     <a href="#key">Signing key</a>
   </nav>
 
@@ -80,6 +81,10 @@ sudo dnf install unkai-mail</code></pre>
 <pre><code>sudo zypper addrepo https://firn-labs.github.io/packages/unkai/rpm/unkai-mail.repo
 sudo zypper refresh &amp;&amp; sudo zypper install unkai-mail</code></pre>
   <p class="note">Updates arrive with <code>dnf upgrade</code> / <code>zypper update</code>. Both the packages and the repository metadata are signed.</p>
+
+  <h2 id="flatpak">Flatpak (any distro)</h2>
+<pre><code>flatpak install https://firn-labs.github.io/packages/unkai/flatpak/unkai-mail.flatpakref</code></pre>
+  <p class="note">Available from the first release after v0.6.0. Updates arrive with <code>flatpak update</code>. The GNOME runtime comes from Flathub; Unkai Mail itself is served and signed here.</p>
 
   <h2 id="key">Signing key</h2>
   <p>Every Firn Labs repository is signed with one OpenPGP key. Compare the fingerprint before trusting it:</p>

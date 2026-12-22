@@ -33,6 +33,8 @@ unkai/                             ← one folder per project
 `build-site.yml` rebuilds the **entire site from scratch** on every run
 and deploys it with `actions/deploy-pages` — nothing is committed to
 this repo, so it never grows and any bad deploy is fixed by re-running.
+The deploy step tries three times, because GitHub sometimes can't find the
+uploaded site at first.
 
 Per project: resolve the newest `KEEP` (3) published, non-prerelease
 releases → build the repositories from the release assets, sign
